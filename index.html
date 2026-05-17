@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="답사 체크">
+<title>바 상권 + 거주지 현장 답사 체크리스트</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--navy:#1B2A4A;--navy2:#2C3E6B;--blue:#3B5998;--green:#2E7D32;--orange:#E65100;--red:#C62828;--yellow:#F57F17;--gray:#667085;--grayL:#D0D5DD;--bg:#F7F8FA}
+body{font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;background:var(--bg);max-width:500px;margin:0 auto;min-height:100vh;padding-bottom:20px;color:#1B2A4A}
+input,textarea,button{font-family:inherit}
+
+.header{background:linear-gradient(135deg,var(--navy),var(--navy2));padding:20px 16px 12px;position:sticky;top:0;z-index:100}
+.header-top{display:flex;justify-content:space-between;align-items:center}
+.header-title{color:#fff;font-size:18px;font-weight:800;letter-spacing:-0.5px}
+.header-sub{color:#94A3C8;font-size:11px;margin-top:2px}
+.header-btns{display:flex;gap:6px}
+.header-btn{background:rgba(255,255,255,.15);border:none;color:#fff;border-radius:8px;padding:6px 10px;font-size:12px;cursor:pointer;position:relative}
+.badge{position:absolute;top:-4px;right:-4px;background:#FF6B6B;color:#fff;border-radius:50%;width:16px;height:16px;font-size:10px;display:flex;align-items:center;justify-content:center}
+
+.loc-input{display:flex;gap:8px;margin-top:12px}
+.loc-input input{flex:2;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:8px 12px;color:#fff;font-size:14px;font-weight:700;outline:none}
+.loc-input input::placeholder{color:rgba(255,255,255,.4)}
+.loc-input input[type=date]{flex:1;font-size:11px;color:#94A3C8;padding:8px}
+
+.progress{margin-top:10px}
+.progress-info{display:flex;justify-content:space-between;margin-bottom:4px}
+.progress-info span{color:#94A3C8;font-size:11px}
+.progress-bar{background:rgba(255,255,255,.1);border-radius:4px;height:4px}
+.progress-fill{background:linear-gradient(90deg,#4FC3F7,#81C784);border-radius:4px;height:4px;transition:width .3s}
+
+.tabs{display:flex;gap:6px;margin-top:12px}
+.tab{flex:1;background:rgba(255,255,255,.1);border:none;border-radius:10px;padding:10px 6px;cursor:pointer;transition:all .2s}
+.tab.active{background:#fff}
+.tab-label{font-size:13px;font-weight:700}
+.tab-count{font-size:10px;margin-top:2px;color:#888}
+
+.tips-box{margin:12px 12px 0;background:#FFF8E1;border-radius:12px;padding:14px;border:1px solid #FFE082;display:none}
+.tips-box.show{display:block}
+.tips-title{font-weight:700;font-size:13px;margin-bottom:8px;color:var(--yellow)}
+.tip-item{font-size:12px;color:#5D4037;margin-bottom:6px;display:flex;gap:6px}
+.tips-order{margin-top:8px;padding:8px 10px;background:#FFF3E0;border-radius:8px;font-size:11px;color:var(--orange)}
+
+.saved-box{margin:12px 12px 0;background:#fff;border-radius:12px;padding:14px;border:1px solid #E0E0E0;box-shadow:0 2px 12px rgba(0,0,0,.08);display:none}
+.saved-box.show{display:block}
+.saved-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.saved-header span{font-weight:700;font-size:14px}
+.btn-new{background:#F5F5F5;border:none;border-radius:6px;padding:4px 10px;font-size:11px;cursor:pointer;color:#666}
+.saved-empty{font-size:13px;color:#999;text-align:center;padding:16px}
+.saved-item{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #F0F0F0}
+.saved-item button:first-child{background:none;border:none;font-size:14px;font-weight:600;cursor:pointer;color:var(--navy);text-align:left}
+.btn-del{background:#FDECEA;border:none;border-radius:6px;padding:4px 8px;font-size:11px;cursor:pointer;color:var(--red)}
+
+.content{padding:8px 12px}
+.cat-header{border-left:3px solid;border-radius:0 8px 8px 0;padding:8px 12px;margin-bottom:4px;font-weight:800;font-size:13px}
+.cat-header.bar{border-color:var(--blue);background:#EAF0FA;color:var(--blue)}
+.cat-header.home{border-color:var(--green);background:#E8F5E9;color:var(--green)}
+
+.item-card{background:#fff;border-radius:10px;margin-bottom:4px;padding:12px 12px 8px;border:1px solid #F0F0F0;transition:all .2s}
+.item-card.critical{background:#FFF5F5;border-color:#FFCDD2}
+.item-top{display:flex;justify-content:space-between;align-items:flex-start}
+.item-label{font-size:14px;font-weight:700;color:var(--navy);line-height:1.3}
+.item-card.critical .item-label{color:var(--red)}
+.item-hint{font-size:11px;color:#888;margin-top:2px}
+.item-emoji{font-size:18px;margin-left:8px;flex-shrink:0}
+
+.score-btns{display:flex;gap:6px;margin-top:8px}
+.score-btn{flex:1;padding:8px 0;border-radius:8px;border:1px solid #E8E8E8;background:#FAFAFA;cursor:pointer;transition:all .15s;text-align:center}
+.score-btn.active{border-width:2px;transform:scale(1.03)}
+.score-btn.active.good{border-color:var(--green);background:#E8F5E9}
+.score-btn.active.mid{border-color:var(--yellow);background:#FFF8E1}
+.score-btn.active.bad{border-color:var(--red);background:#FDECEA}
+.score-btn-emoji{font-size:16px}
+.score-btn-label{font-size:10px;font-weight:500;color:#AAA;margin-top:2px}
+.score-btn.active .score-btn-label{font-weight:800}
+.score-btn.active.good .score-btn-label{color:var(--green)}
+.score-btn.active.mid .score-btn-label{color:var(--yellow)}
+.score-btn.active.bad .score-btn-label{color:var(--red)}
+
+.num-input{display:flex;align-items:center;gap:6px;margin-top:8px}
+.num-input input{width:70px;padding:6px 10px;border-radius:6px;border:1px solid #E0E0E0;font-size:14px;font-weight:700;text-align:center;outline:none;background:#F9FAFB}
+.num-input span{font-size:12px;color:#888}
+
+.memo-toggle{margin-top:6px;background:none;border:none;font-size:11px;color:#CCC;cursor:pointer;padding:0}
+.memo-toggle.has{color:var(--blue)}
+.memo-area{margin-top:6px}
+.memo-area textarea{width:100%;padding:8px 10px;border-radius:6px;border:1px solid #E0E0E0;font-size:12px;outline:none;resize:vertical;background:#F9FAFB}
+
+.result{padding:12px}
+.result-card{background:#fff;border-radius:14px;padding:16px;margin-bottom:10px;border:1px solid #F0F0F0;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+.result-header{display:flex;justify-content:space-between;align-items:center}
+.result-label{font-weight:800;font-size:15px}
+.result-check{font-size:12px;color:#888}
+.result-score{display:flex;align-items:baseline;gap:8px;margin-top:8px}
+.result-pct{font-size:36px;font-weight:900}
+.result-grade{font-size:14px;font-weight:700;padding:3px 10px;border-radius:6px}
+.result-bar{background:#F5F5F5;border-radius:4px;height:6px;margin-top:10px}
+.result-bar-fill{border-radius:4px;height:6px;transition:width .5s}
+.result-detail{font-size:11px;color:#888;margin-top:6px}
+
+.result-total{background:linear-gradient(135deg,var(--navy),var(--navy2));border-radius:14px;padding:18px;margin-bottom:10px}
+.result-total-sub{color:#94A3C8;font-size:12px;font-weight:600}
+.result-total-score{display:flex;align-items:baseline;gap:8px;margin-top:4px}
+.result-total-pct{font-size:44px;font-weight:900;color:#fff}
+.result-total-detail{color:#667;font-size:12px;margin-top:6px}
+
+.grade-guide{background:#fff;border-radius:14px;padding:14px;margin-bottom:10px;border:1px solid #F0F0F0}
+.grade-guide-title{font-weight:700;font-size:13px;margin-bottom:8px}
+.grade-row{display:flex;align-items:center;gap:8px;margin-bottom:6px;padding:6px 8px;border-radius:8px}
+.grade-range{font-size:12px;font-weight:700;min-width:65px}
+.grade-label{font-size:12px;font-weight:700;min-width:60px}
+.grade-desc{font-size:11px;color:#666}
+
+.global-memo{background:#fff;border-radius:14px;padding:14px;border:1px solid #F0F0F0;margin-bottom:10px}
+.global-memo-title{font-weight:700;font-size:13px;margin-bottom:8px}
+.global-memo textarea{width:100%;padding:10px;border-radius:8px;border:1px solid #E0E0E0;font-size:13px;outline:none;resize:vertical;background:#F9FAFB}
+
+.save-btn{width:100%;margin-top:12px;padding:14px 0;border-radius:12px;border:none;color:#fff;font-size:15px;font-weight:700;cursor:pointer}
+.save-btn.enabled{background:linear-gradient(135deg,var(--navy),var(--blue))}
+.save-btn.disabled{background:#DDD;cursor:default}
+
+.cat-group{margin-bottom:12px}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div>
+      <div class="header-title">🍸🏠 현장 답사</div>
+      <div class="header-sub">바 상권 + 거주지 체크리스트</div>
+    </div>
+    <div class="header-btns">
+      <button class="header-btn" onclick="toggleTips()">💡 팁</button>
+      <button class="header-btn" onclick="toggleSaved()" id="savedBtn">📋</button>
+    </div>
+  </div>
+  <div class="loc-input">
+    <input type="text" id="locName" placeholder="지역명 입력" oninput="onDataChange()">
+    <input type="date" id="locDate" oninput="onDataChange()">
+  </div>
+  <div class="progress">
+    <div class="progress-info">
+      <span id="progressText">0 / 34 체크 완료</span>
+      <span id="progressPct">0%</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+  </div>
+  <div class="tabs">
+    <button class="tab active" id="tab-bar" onclick="switchTab('bar')">
+      <div class="tab-label" style="color:var(--blue)">🍸 바 상권</div>
+      <div class="tab-count" id="tab-bar-count">0/22</div>
+    </button>
+    <button class="tab" id="tab-home" onclick="switchTab('home')">
+      <div class="tab-label" style="color:var(--green)">🏠 거주지</div>
+      <div class="tab-count" id="tab-home-count">0/12</div>
+    </button>
+    <button class="tab" id="tab-result" onclick="switchTab('result')">
+      <div class="tab-label" style="color:var(--orange)">📊 결과</div>
+      <div class="tab-count" id="tab-result-count">0점</div>
+    </button>
+  </div>
+</div>
+
+<div class="tips-box" id="tipsBox">
+  <div class="tips-title">💡 답사 핵심 팁</div>
+  <div class="tip-item"><span>⚠️</span><span>학교 200m 이내 → 주류 영업 불가 → 자동 탈락</span></div>
+  <div class="tip-item"><span>🌙</span><span>야간 유동인구는 금/토 밤 10시에 확인 필수</span></div>
+  <div class="tip-item"><span>🚶</span><span>바↔집 거리: 새벽 2~3시 귀가 기준 10분 이내</span></div>
+  <div class="tip-item"><span>🏪</span><span>부동산 2~3곳 방문하여 임대료/권리금 확인</span></div>
+  <div class="tips-order"><b>답사 순서:</b> 1차(낮) 상권탐색+부동산 → 2차(금/토 밤10시) 야간확인</div>
+</div>
+
+<div class="saved-box" id="savedBox">
+  <div class="saved-header">
+    <span>📋 저장된 지역</span>
+    <button class="btn-new" onclick="resetForm()">+ 새 지역</button>
+  </div>
+  <div id="savedList"></div>
+</div>
+
+<div id="content-bar" class="content"></div>
+<div id="content-home" class="content" style="display:none"></div>
+<div id="content-result" class="result" style="display:none"></div>
+
+<script>
+const DATA={bar:[
+{name:"① 인구 구조",items:[
+{id:"b1",label:"20~30대 많이 보이나?",hint:"거리 체감 젊은 층 비율"},
+{id:"b2",label:"동네 전체 활력 있나?",hint:"유동인구 / 거주인구 느낌"}]},
+{name:"② 야간 상권 ★",items:[
+{id:"b3",label:"밤 10시 유동인구",hint:"금/토 22시 기준! 주중 답사 금지"},
+{id:"b4",label:"기존 바/주점 수",hint:"반경 500m / 3~8개=상권형성",hasInput:true,inputLabel:"개"},
+{id:"b5",label:"음식점 밀집도",hint:"저녁 외식 → 2차 바 연계 동선"},
+{id:"b6",label:"건전 분위기인가?",hint:"카페·레스토랑 중심 vs 유흥가"},
+{id:"b7",label:"대리/택시 잡기",hint:"고객 귀가 편의성 체감"}]},
+{name:"③ 입지 조건",items:[
+{id:"b8",label:"대중교통 접근성",hint:"지하철/버스 정류장",hasInput:true,inputLabel:"분"},
+{id:"b9",label:"주차 가능한가?",hint:"공영/전용 주차장",hasInput:true,inputLabel:"분"},
+{id:"b10",label:"가시성 좋은가?",hint:"1층? 코너? 대로변? 간판 노출?"},
+{id:"b11",label:"⚠ 학교 200m 이내?",hint:"YES → 자동 탈락 (주류 불가)",critical:true}]},
+{name:"④ 임대 비용",items:[
+{id:"b12",label:"상가 임대료 수준",hint:"부동산 확인",hasInput:true,inputLabel:"만원/평"},
+{id:"b13",label:"보증금·권리금",hint:"부동산에서 시세 확인",hasInput:true,inputLabel:"만원"}]},
+{name:"⑤ 타겟 고객",items:[
+{id:"b14",label:"대학교 가까운가?",hint:"학생 거리 체감",hasInput:true,inputLabel:"개"},
+{id:"b15",label:"오피스/회사 밀집?",hint:"퇴근 후 직장인 유입 가능성"},
+{id:"b16",label:"소비 수준 체감",hint:"주변 가게 가격대·브랜드"}]},
+{name:"⑥ 경쟁 환경",items:[
+{id:"b17",label:"같은 컨셉 바 있나?",hint:"클래식/캐주얼 바",hasInput:true,inputLabel:"개"},
+{id:"b18",label:"프랜차이즈 주점 많나?",hint:"저가 체인 과밀 여부"}]},
+{name:"⑦ 법규 확인",items:[
+{id:"b19",label:"일반음식점 신고 가능?",hint:"건물 용도: 근린생활시설?"},
+{id:"b20",label:"건물 소방 상태",hint:"소화기/비상구/스프링클러"}]},
+{name:"⑧ 성장성",items:[
+{id:"b21",label:"개발 계획/공사 현장?",hint:"신도시/역세권/복합몰"},
+{id:"b22",label:"빈 상가 많은가?",hint:"공실률 체감 → 상권 활력"}]}
+],home:[
+{name:"⑨ 주거 매물",items:[
+{id:"h1",label:"주택/오피스텔 매물 있나?",hint:"부동산 방문 → 월세/전세/매매"},
+{id:"h2",label:"저렴 주택 매매 가능?",hint:"리모델링 가능한 저가 매물"}]},
+{name:"⑩ 바↔집 거리 ★",items:[
+{id:"h3",label:"바에서 집까지 몇 분?",hint:"10분 이내 최고",hasInput:true,inputLabel:"분"},
+{id:"h4",label:"심야 귀가 안전한가?",hint:"새벽 2~3시 경로: 가로등/CCTV"}]},
+{name:"⑪ 생활 인프라",items:[
+{id:"h5",label:"마트/편의점",hint:"도보 거리",hasInput:true,inputLabel:"분"},
+{id:"h6",label:"병원/약국",hint:"의원/약국 접근성",hasInput:true,inputLabel:"분"},
+{id:"h7",label:"카페/영화관 등",hint:"쉬는 날 갈 곳 있나"}]},
+{name:"⑫ 주거 환경",items:[
+{id:"h8",label:"조용하고 치안 좋은가?",hint:"소음 / 야간 안전 체감"},
+{id:"h9",label:"공원/산책로 있나?",hint:"녹지 접근성",hasInput:true,inputLabel:"분"},
+{id:"h10",label:"주택 상태 (매매 시)",hint:"구조/지붕/배관/벽 컨디션"}]},
+{name:"⑬ 교통",items:[
+{id:"h11",label:"수도권 접근성",hint:"KTX/SRT/고속도로",hasInput:true,inputLabel:"분"},
+{id:"h12",label:"시내 대중교통",hint:"버스 배차/지하철 유무",hasInput:true,inputLabel:"분"}]}
+]};
+
+let state={scores:{},inputs:{},memos:{},globalMemo:"",activeTab:"bar"};
+let saveTimer=null;
+
+function getAllItems(section){
+  return DATA[section].flatMap(c=>c.items);
+}
+function allItems(){return[...getAllItems('bar'),...getAllItems('home')];}
+
+function getScore(items){return items.reduce((s,it)=>s+(state.scores[it.id]||0),0);}
+function getMax(items){return items.length*5;}
+function getPct(items){const m=getMax(items);return m?Math.round(getScore(items)/m*100):0;}
+function checkedCount(items){return items.filter(it=>state.scores[it.id]).length;}
+
+function getGrade(pct){
+  if(pct>=80)return{label:"적극 추천",color:"#2E7D32",bg:"#E8F5E9",emoji:"✅"};
+  if(pct>=60)return{label:"조건부",color:"#1565C0",bg:"#E3F2FD",emoji:"🔵"};
+  if(pct>=40)return{label:"신중 검토",color:"#F57F17",bg:"#FFF8E1",emoji:"🟡"};
+  return{label:"비추천",color:"#C62828",bg:"#FDECEA",emoji:"🔴"};
+}
+
+function renderSection(section,type){
+  const el=document.getElementById('content-'+type);
+  let html='';
+  section.forEach(cat=>{
+    html+=`<div class="cat-group"><div class="cat-header ${type}">${cat.name}</div>`;
+    cat.items.forEach(item=>{
+      const score=state.scores[item.id];
+      const scoreEmoji=score===5?'😊':score===3?'😐':score===1?'😞':'';
+      const memo=state.memos[item.id]||'';
+      html+=`<div class="item-card${item.critical?' critical':''}">
+        <div class="item-top"><div style="flex:1">
+          <div class="item-label">${item.label}</div>
+          <div class="item-hint">${item.hint}</div>
+        </div>${scoreEmoji?`<div class="item-emoji">${scoreEmoji}</div>`:''}</div>
+        <div class="score-btns">
+          <button class="score-btn${score===5?' active good':''}" onclick="setScore('${item.id}',5)">
+            <div class="score-btn-emoji">😊</div><div class="score-btn-label">좋음</div></button>
+          <button class="score-btn${score===3?' active mid':''}" onclick="setScore('${item.id}',3)">
+            <div class="score-btn-emoji">😐</div><div class="score-btn-label">보통</div></button>
+          <button class="score-btn${score===1?' active bad':''}" onclick="setScore('${item.id}',1)">
+            <div class="score-btn-emoji">😞</div><div class="score-btn-label">나쁨</div></button>
+        </div>
+        ${item.hasInput?`<div class="num-input"><input type="text" inputmode="numeric" placeholder="숫자" value="${state.inputs[item.id]||''}" oninput="setInput('${item.id}',this.value)"><span>${item.inputLabel}</span></div>`:''}
+        <button class="memo-toggle${memo?' has':''}" onclick="toggleMemo('${item.id}')">${memo?'📝 '+memo.substring(0,30)+'...':'📝 메모 추가'}</button>
+        <div class="memo-area" id="memo-${item.id}" style="display:none">
+          <textarea rows="2" placeholder="메모 입력..." oninput="setMemo('${item.id}',this.value)">${memo}</textarea>
+        </div>
+      </div>`;
+    });
+    html+='</div>';
+  });
+  el.innerHTML=html;
+}
+
+function renderResult(){
+  const barItems=getAllItems('bar'),homeItems=getAllItems('home'),all=allItems();
+  const barPct=getPct(barItems),homePct=getPct(homeItems),totalPct=getPct(all);
+  const barG=getGrade(barPct),homeG=getGrade(homePct),totalG=getGrade(totalPct);
+
+  let html=`
+  <div class="result-card">
+    <div class="result-header"><span class="result-label" style="color:var(--blue)">🍸 바 상권</span><span class="result-check">${checkedCount(barItems)}/${barItems.length} 체크</span></div>
+    <div class="result-score"><span class="result-pct" style="color:var(--blue)">${barPct}%</span><span class="result-grade" style="color:${barG.color};background:${barG.bg}">${barG.emoji} ${barG.label}</span></div>
+    <div class="result-bar"><div class="result-bar-fill" style="width:${barPct}%;background:var(--blue)"></div></div>
+    <div class="result-detail">${getScore(barItems)}점 / ${getMax(barItems)}점</div>
+  </div>
+  <div class="result-card">
+    <div class="result-header"><span class="result-label" style="color:var(--green)">🏠 거주지</span><span class="result-check">${checkedCount(homeItems)}/${homeItems.length} 체크</span></div>
+    <div class="result-score"><span class="result-pct" style="color:var(--green)">${homePct}%</span><span class="result-grade" style="color:${homeG.color};background:${homeG.bg}">${homeG.emoji} ${homeG.label}</span></div>
+    <div class="result-bar"><div class="result-bar-fill" style="width:${homePct}%;background:var(--green)"></div></div>
+    <div class="result-detail">${getScore(homeItems)}점 / ${getMax(homeItems)}점</div>
+  </div>
+  <div class="result-total">
+    <div class="result-total-sub">종합 점수</div>
+    <div class="result-total-score"><span class="result-total-pct">${totalPct}%</span><span class="result-grade" style="color:${totalG.color};background:${totalG.bg}">${totalG.emoji} ${totalG.label}</span></div>
+    <div class="result-total-detail">${getScore(all)}점 / ${getMax(all)}점 (만점)</div>
+  </div>
+  <div class="grade-guide">
+    <div class="grade-guide-title">판정 기준</div>
+    <div class="grade-row" style="background:#E8F5E9"><span class="grade-range" style="color:#2E7D32">80% 이상</span><span class="grade-label" style="color:#2E7D32">적극 추천</span><span class="grade-desc">세부 입지(건물) 선정으로</span></div>
+    <div class="grade-row" style="background:#E3F2FD"><span class="grade-range" style="color:#1565C0">60~79%</span><span class="grade-label" style="color:#1565C0">조건부</span><span class="grade-desc">약점 보완 가능 시 진행</span></div>
+    <div class="grade-row" style="background:#FFF8E1"><span class="grade-range" style="color:#F57F17">40~59%</span><span class="grade-label" style="color:#F57F17">신중 검토</span><span class="grade-desc">대안 지역 탐색 필요</span></div>
+    <div class="grade-row" style="background:#FDECEA"><span class="grade-range" style="color:#C62828">40% 미만</span><span class="grade-label" style="color:#C62828">비추천</span><span class="grade-desc">다른 지역 전환</span></div>
+  </div>
+  <div class="global-memo">
+    <div class="global-memo-title">📝 종합 메모</div>
+    <textarea rows="4" placeholder="이 지역에 대한 전체적인 느낌, 특이사항 등..." oninput="state.globalMemo=this.value;scheduleAutoSave()">${state.globalMemo}</textarea>
+  </div>
+  <button class="save-btn ${document.getElementById('locName').value.trim()?'enabled':'disabled'}" onclick="saveLocation()">
+    💾 ${document.getElementById('locName').value.trim()?'"'+document.getElementById('locName').value.trim()+'" 저장하기':'지역명을 입력하세요'}
+  </button>`;
+  document.getElementById('content-result').innerHTML=html;
+}
+
+function updateProgress(){
+  const all=allItems();
+  const checked=checkedCount(all);
+  const pct=getPct(all);
+  document.getElementById('progressText').textContent=`${checked} / ${all.length} 체크 완료`;
+  document.getElementById('progressPct').textContent=`${pct}%`;
+  document.getElementById('progressFill').style.width=`${(checked/all.length)*100}%`;
+  document.getElementById('tab-bar-count').textContent=`${checkedCount(getAllItems('bar'))}/${getAllItems('bar').length}`;
+  document.getElementById('tab-home-count').textContent=`${checkedCount(getAllItems('home'))}/${getAllItems('home').length}`;
+  document.getElementById('tab-result-count').textContent=`${pct}점`;
+}
+
+function setScore(id,val){
+  if(state.scores[id]===val)delete state.scores[id];
+  else state.scores[id]=val;
+  render();scheduleAutoSave();
+}
+function setInput(id,val){state.inputs[id]=val;scheduleAutoSave();}
+function setMemo(id,val){state.memos[id]=val;scheduleAutoSave();}
+
+function toggleMemo(id){
+  const el=document.getElementById('memo-'+id);
+  if(el)el.style.display=el.style.display==='none'?'block':'none';
+}
+
+function switchTab(tab){
+  state.activeTab=tab;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+  document.getElementById('content-bar').style.display=tab==='bar'?'block':'none';
+  document.getElementById('content-home').style.display=tab==='home'?'block':'none';
+  document.getElementById('content-result').style.display=tab==='result'?'block':'none';
+  // Update tab label colors
+  document.querySelector('#tab-bar .tab-label').style.color=tab==='bar'?'var(--blue)':'#94A3C8';
+  document.querySelector('#tab-home .tab-label').style.color=tab==='home'?'var(--green)':'#94A3C8';
+  document.querySelector('#tab-result .tab-label').style.color=tab==='result'?'var(--orange)':'#94A3C8';
+  if(tab==='result')renderResult();
+}
+
+function toggleTips(){document.getElementById('tipsBox').classList.toggle('show');}
+function toggleSaved(){
+  document.getElementById('savedBox').classList.toggle('show');
+  renderSavedList();
+}
+
+function render(){
+  renderSection(DATA.bar,'bar');
+  renderSection(DATA.home,'home');
+  if(state.activeTab==='result')renderResult();
+  updateProgress();
+}
+
+// === LocalStorage persistence ===
+function getSavedLocations(){
+  try{return JSON.parse(localStorage.getItem('bar_checklist_locations')||'[]');}catch(e){return[];}
+}
+function setSavedLocations(list){
+  localStorage.setItem('bar_checklist_locations',JSON.stringify(list));
+  updateSavedBadge();
+}
+
+function saveLocation(){
+  const name=document.getElementById('locName').value.trim();
+  if(!name)return;
+  const key='bar_checklist_'+name;
+  const data={
+    locationName:name,
+    surveyDate:document.getElementById('locDate').value,
+    scores:state.scores,inputs:state.inputs,memos:state.memos,globalMemo:state.globalMemo,
+    savedAt:new Date().toISOString()
+  };
+  localStorage.setItem(key,JSON.stringify(data));
+  const list=getSavedLocations();
+  if(!list.includes(name))list.push(name);
+  setSavedLocations(list);
+  // Visual feedback
+  const btn=document.querySelector('.save-btn');
+  if(btn){btn.textContent='✅ 저장 완료!';setTimeout(()=>{btn.textContent='💾 "'+name+'" 저장하기';},1500);}
+}
+
+function loadLocation(name){
+  try{
+    const data=JSON.parse(localStorage.getItem('bar_checklist_'+name));
+    if(!data)return;
+    document.getElementById('locName').value=data.locationName||'';
+    document.getElementById('locDate').value=data.surveyDate||'';
+    state.scores=data.scores||{};
+    state.inputs=data.inputs||{};
+    state.memos=data.memos||{};
+    state.globalMemo=data.globalMemo||'';
+    document.getElementById('savedBox').classList.remove('show');
+    render();
+  }catch(e){}
+}
+
+function deleteLocation(name){
+  if(!confirm('"'+name+'" 데이터를 삭제할까요?'))return;
+  localStorage.removeItem('bar_checklist_'+name);
+  const list=getSavedLocations().filter(n=>n!==name);
+  setSavedLocations(list);
+  renderSavedList();
+}
+
+function resetForm(){
+  document.getElementById('locName').value='';
+  document.getElementById('locDate').value='';
+  state={scores:{},inputs:{},memos:{},globalMemo:'',activeTab:state.activeTab};
+  document.getElementById('savedBox').classList.remove('show');
+  render();
+}
+
+function renderSavedList(){
+  const list=getSavedLocations();
+  const el=document.getElementById('savedList');
+  if(!list.length){el.innerHTML='<div class="saved-empty">저장된 지역이 없습니다</div>';return;}
+  el.innerHTML=list.map(name=>`<div class="saved-item">
+    <button onclick="loadLocation('${name.replace(/'/g,"\\'")}')">📍 ${name}</button>
+    <button class="btn-del" onclick="deleteLocation('${name.replace(/'/g,"\\'")}')">삭제</button>
+  </div>`).join('');
+}
+
+function updateSavedBadge(){
+  const list=getSavedLocations();
+  const btn=document.getElementById('savedBtn');
+  const existing=btn.querySelector('.badge');
+  if(existing)existing.remove();
+  if(list.length>0){
+    const b=document.createElement('span');b.className='badge';b.textContent=list.length;
+    btn.appendChild(b);
+  }
+}
+
+function scheduleAutoSave(){
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(()=>{
+    const name=document.getElementById('locName').value.trim();
+    if(name)saveLocation();
+  },2000);
+}
+
+function onDataChange(){scheduleAutoSave();}
+
+// Init
+render();
+updateSavedBadge();
+</script>
+</body>
+</html>
