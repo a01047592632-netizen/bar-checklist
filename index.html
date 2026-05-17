@@ -122,6 +122,8 @@ input,textarea,button{font-family:inherit}
 .save-btn.enabled{background:linear-gradient(135deg,var(--navy),var(--blue))}
 .save-btn.disabled{background:#DDD;cursor:default}
 
+.export-btn{width:100%;margin-top:8px;padding:14px 0;border-radius:12px;border:2px solid var(--blue);background:#fff;color:var(--blue);font-size:15px;font-weight:700;cursor:pointer}
+
 .cat-group{margin-bottom:12px}
 </style>
 </head>
@@ -328,7 +330,8 @@ function renderResult(){
   </div>
   <button class="save-btn ${document.getElementById('locName').value.trim()?'enabled':'disabled'}" onclick="saveLocation()">
     💾 ${document.getElementById('locName').value.trim()?'"'+document.getElementById('locName').value.trim()+'" 저장하기':'지역명을 입력하세요'}
-  </button>`;
+  </button>
+  <button class="export-btn" onclick="exportReport()">📄 결과 내보내기 (저장/공유)</button>`;
   document.getElementById('content-result').innerHTML=html;
 }
 
@@ -473,6 +476,100 @@ function scheduleAutoSave(){
 }
 
 function onDataChange(){scheduleAutoSave();}
+
+function exportReport(){
+  const locName=document.getElementById('locName').value.trim()||'미입력';
+  const locDate=document.getElementById('locDate').value||'미입력';
+  const barItems=getAllItems('bar'),homeItems=getAllItems('home'),all=allItems();
+  const barPct=getPct(barItems),homePct=getPct(homeItems),totalPct=getPct(all);
+  const barG=getGrade(barPct),homeG=getGrade(homePct),totalG=getGrade(totalPct);
+
+  function scoreLabel(v){return v===5?'😊 좋음':v===3?'😐 보통':v===1?'😞 나쁨':'⬜ 미체크';}
+  function buildSection(title,emoji,color,categories){
+    let rows='';
+    categories.forEach(cat=>{
+      cat.items.forEach(item=>{
+        const sc=state.scores[item.id];
+        const inp=state.inputs[item.id];
+        const memo=state.memos[item.id];
+        rows+=`<tr>
+          <td style="padding:6px 8px;border:1px solid #E0E0E0;font-size:12px;color:#666">${cat.name}</td>
+          <td style="padding:6px 8px;border:1px solid #E0E0E0;font-size:13px;font-weight:600">${item.label}</td>
+          <td style="padding:6px 8px;border:1px solid #E0E0E0;font-size:13px;text-align:center">${scoreLabel(sc)}</td>
+          <td style="padding:6px 8px;border:1px solid #E0E0E0;font-size:12px;color:#666">${inp?(inp+' '+item.inputLabel):''}${memo?(' / '+memo):''}</td>
+        </tr>`;
+      });
+    });
+    return `<div style="margin-bottom:20px">
+      <div style="background:${color};color:#fff;padding:10px 14px;border-radius:8px 8px 0 0;font-size:15px;font-weight:700">${emoji} ${title}</div>
+      <table style="width:100%;border-collapse:collapse;background:#fff">
+        <tr style="background:#F5F5F5">
+          <th style="padding:6px 8px;border:1px solid #E0E0E0;font-size:11px;width:20%">분류</th>
+          <th style="padding:6px 8px;border:1px solid #E0E0E0;font-size:11px;width:30%">항목</th>
+          <th style="padding:6px 8px;border:1px solid #E0E0E0;font-size:11px;width:20%">평가</th>
+          <th style="padding:6px 8px;border:1px solid #E0E0E0;font-size:11px;width:30%">메모</th>
+        </tr>
+        ${rows}
+      </table>
+    </div>`;
+  }
+
+  const reportHTML=`<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>${locName} 답사 결과</title>
+<style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:-apple-system,'Apple SD Gothic Neo',sans-serif;background:#F7F8FA;padding:16px;max-width:700px;margin:0 auto}
+@media print{body{padding:8px;background:#fff}}</style></head><body>
+<div style="background:linear-gradient(135deg,#1B2A4A,#2C3E6B);border-radius:12px;padding:20px;margin-bottom:16px;color:#fff">
+  <div style="font-size:20px;font-weight:800">🍸🏠 현장 답사 결과</div>
+  <div style="margin-top:8px;font-size:14px">📍 <b>${locName}</b> &nbsp;|&nbsp; 📅 ${locDate}</div>
+  <div style="display:flex;gap:12px;margin-top:16px;flex-wrap:wrap">
+    <div style="flex:1;min-width:120px;background:rgba(255,255,255,.12);border-radius:10px;padding:12px;text-align:center">
+      <div style="font-size:12px;color:#94A3C8">바 상권</div>
+      <div style="font-size:28px;font-weight:900;margin-top:4px">${barPct}%</div>
+      <div style="font-size:12px;margin-top:2px;color:${barG.color};background:${barG.bg};display:inline-block;padding:2px 8px;border-radius:4px">${barG.emoji} ${barG.label}</div>
+    </div>
+    <div style="flex:1;min-width:120px;background:rgba(255,255,255,.12);border-radius:10px;padding:12px;text-align:center">
+      <div style="font-size:12px;color:#94A3C8">거주지</div>
+      <div style="font-size:28px;font-weight:900;margin-top:4px">${homePct}%</div>
+      <div style="font-size:12px;margin-top:2px;color:${homeG.color};background:${homeG.bg};display:inline-block;padding:2px 8px;border-radius:4px">${homeG.emoji} ${homeG.label}</div>
+    </div>
+    <div style="flex:1;min-width:120px;background:rgba(255,255,255,.15);border-radius:10px;padding:12px;text-align:center;border:1px solid rgba(255,255,255,.3)">
+      <div style="font-size:12px;color:#94A3C8">종합</div>
+      <div style="font-size:32px;font-weight:900;margin-top:4px">${totalPct}%</div>
+      <div style="font-size:13px;margin-top:2px;color:${totalG.color};background:${totalG.bg};display:inline-block;padding:2px 10px;border-radius:4px;font-weight:700">${totalG.emoji} ${totalG.label}</div>
+    </div>
+  </div>
+</div>
+${buildSection('바 상권','🍸','#3B5998',DATA.bar)}
+${buildSection('거주지','🏠','#2E7D32',DATA.home)}
+${state.globalMemo?`<div style="background:#fff;border-radius:12px;padding:14px;border:1px solid #E0E0E0;margin-bottom:16px">
+  <div style="font-weight:700;font-size:13px;margin-bottom:6px">📝 종합 메모</div>
+  <div style="font-size:13px;color:#444;white-space:pre-wrap">${state.globalMemo}</div>
+</div>`:''}
+<div style="text-align:center;padding:12px;color:#999;font-size:11px">답사 체크리스트로 생성됨 · ${new Date().toLocaleDateString('ko-KR')}</div>
+</body></html>`;
+
+  const blob=new Blob([reportHTML],{type:'text/html;charset=utf-8'});
+  const fileName=`답사결과_${locName}_${locDate||new Date().toISOString().slice(0,10)}.html`;
+
+  // Try Web Share API first (mobile)
+  if(navigator.share&&navigator.canShare){
+    const file=new File([blob],fileName,{type:'text/html'});
+    if(navigator.canShare({files:[file]})){
+      navigator.share({title:locName+' 답사 결과',files:[file]}).catch(()=>fallbackDownload(blob,fileName));
+      return;
+    }
+  }
+  fallbackDownload(blob,fileName);
+}
+
+function fallbackDownload(blob,fileName){
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download=fileName;
+  document.body.appendChild(a);a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
 
 // Init
 render();
